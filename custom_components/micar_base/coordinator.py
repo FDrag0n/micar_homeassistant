@@ -25,10 +25,11 @@ class MicarDataUpdateCoordinator(DataUpdateCoordinator[dict]):
     """获取并缓存车辆状态（properties by iid）。401 时自动续期。"""
 
     def __init__(self, hass: HomeAssistant, api: MicarAPI, iids: list[str], pass_token: str,
-                 car_model: str = "", car_plate: str = "", car_name: str = ""):
+                 car_model: str = "", car_plate: str = "", car_name: str = "",
+                 scan_interval: int = DEFAULT_SCAN_INTERVAL):
         super().__init__(
             hass, _LOGGER, name=DOMAIN,
-            update_interval=timedelta(seconds=DEFAULT_SCAN_INTERVAL),
+            update_interval=timedelta(seconds=scan_interval),
         )
         self.api = api
         self.iids = iids

@@ -13,13 +13,15 @@ from typing import Any
 import voluptuous as vol
 
 from homeassistant import config_entries
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import FlowResult
 
 from .const import (
     DOMAIN, CONF_USERNAME, CONF_PASSWORD, CONF_CODE, CONF_DEVICE_ID, CONF_MODE,
     CONF_PASS_TOKEN, CONF_CUSER_ID, CONF_USER_ID, CONF_MOBILE_ID, CONF_VID,
-    CONF_CAR_MODEL, CONF_CAR_PLATE, CONF_CAR_NAME, MODE_MASTER, MODE_SHARED,
+    CONF_CAR_MODEL, CONF_CAR_PLATE, CONF_CAR_NAME, CONF_SCAN_INTERVAL,
+    DEFAULT_SCAN_INTERVAL, MIN_SCAN_INTERVAL, MAX_SCAN_INTERVAL,
+    MODE_MASTER, MODE_SHARED,
 )
 from .api import MicarAPI, MicarAPIError, generate_device_id
 
@@ -61,6 +63,14 @@ class MicarConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """micar_base 配置流程（Base 版——无 license）。"""
 
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(
+        config_entry: config_entries.ConfigEntry,
+    ) -> MicarOptionsFlowHandler:
+        """返回集成「配置 → 选项」的流程处理器。"""
+        return MicarOptionsFlowHandler(config_entry)
 
     def __init__(self):
         self._api = MicarAPI()
@@ -251,3 +261,26 @@ class MicarConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         # 条目标题：车牌优先，无车牌用车名（多车条目可区分）
         title = car.get("carPlate", "") or car.get("carName", "") or self._username
         return self.async_create_entry(title=f"小米汽车 {title}", data=data)
+
+
+class MicarOptionsFlowHandler(config_entries.OptionsFlow):
+    """集成选项：车辆状态轮询间隔（秒）。"""
+
+    def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
+        """保存当前配置条目，避免依赖已弃用的 OptionsFlow.config_entry 属性。"""
+        self._config_entry = config_entry
+
+    async def async_step_init(self, user_input: dict | None = None) -> FlowResult:
+        """设置轮询间隔，保存后立即生效（无需重载集成）。"""
+        current = self._config_entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
+        if user_input is not None:
+            return self.async_create_entry(
+                title="", data={CONF_SCAN_INTERVAL: user_input[CONF_SCAN_INTERVAL]})
+
+        schema = vol.Schema({
+            vol.Required(CONF_SCAN_INTERVAL, default=current): vol.All(
+                vol.Coerce(int),
+                vol.Range(min=MIN_SCAN_INTERVAL, max=MAX_SCAN_INTERVAL),
+            ),
+        })
+        return self.async_show_form(step_id="init", data_schema=schema)

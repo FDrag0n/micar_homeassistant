@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+from datetime import timedelta
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -9,8 +10,8 @@ from homeassistant.core import HomeAssistant
 from .const import (
     DOMAIN, CONF_PASS_TOKEN, CONF_CUSER_ID, CONF_USER_ID,
     CONF_MOBILE_ID, CONF_DEVICE_ID, CONF_VID, CONF_CAR_MODEL,
-    CONF_CAR_PLATE, CONF_CAR_NAME, FREE_IIDS,
-    APP_DEVICE_ID,
+    CONF_CAR_PLATE, CONF_CAR_NAME, CONF_SCAN_INTERVAL,
+    DEFAULT_SCAN_INTERVAL, FREE_IIDS, APP_DEVICE_ID,
 )
 from .api import MicarAPI
 from .coordinator import MicarDataUpdateCoordinator
@@ -50,14 +51,29 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     car_model = data.get(CONF_CAR_MODEL, "")
     iids = list(FREE_IIDS)
 
+    scan_interval = entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
     coordinator = MicarDataUpdateCoordinator(
         hass, api, iids, data.get(CONF_PASS_TOKEN, ""), car_model=car_model,
-        car_plate=data.get(CONF_CAR_PLATE, ""), car_name=data.get(CONF_CAR_NAME, ""))
+        car_plate=data.get(CONF_CAR_PLATE, ""), car_name=data.get(CONF_CAR_NAME, ""),
+        scan_interval=scan_interval)
     await coordinator.async_config_entry_first_refresh()
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
+    # 选项页修改轮询间隔后立即生效，无需重载集成
+    entry.async_on_unload(entry.add_update_listener(_async_update_options))
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
+
+
+async def _async_update_options(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """配置选项变更：应用新的轮询间隔并按新间隔重新排定下一次刷新。"""
+    coordinator = hass.data.get(DOMAIN, {}).get(entry.entry_id)
+    if coordinator is None:
+        return
+    coordinator.update_interval = timedelta(
+        seconds=entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL))
+    # async_set_updated_data 会取消旧定时器、按新 update_interval 重新调度并通知实体
+    coordinator.async_set_updated_data(coordinator.data)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

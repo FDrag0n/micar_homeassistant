@@ -1,5 +1,7 @@
 # 小米汽车集成（Home Assistant）
 
+> 本仓库为 [chhc007/micar_homeassistant](https://github.com/chhc007/micar_homeassistant) 的 fork，新增 HA 页面可配置的车辆状态轮询间隔（v0.3.5）。
+
 > 把小米汽车接入 Home Assistant：实时查看电量、续航、位置，远程控制空调、车门锁、车窗、除霜、寻车与后备箱。
 
 ![HACS](https://img.shields.io/badge/HACS-自定义仓库-41BDF5.svg)
@@ -30,7 +32,7 @@
 ## 安装（HACS 自定义仓库）
 
 1. HACS → 右上角三个点 → **自定义存储库**
-2. 添加：`https://github.com/chhc007/micar_homeassistant`
+2. 添加：`https://github.com/FDrag0n/micar_homeassistant`
 3. 类别选择：**集成（Integration）**
 4. 点击下载，重启 Home Assistant
 
@@ -135,6 +137,9 @@ A：旧版本添加的条目不包含车牌字段，其实体保持原样不受�
 
 ## 更新日志
 
+### v0.3.5（2026-11-28，FDrag0n fork）
+- ⚙️ **轮询间隔可在 HA 页面配置**：集成卡片 → 配置 → 选项 → 「轮询间隔（秒）」，默认 20 秒，范围 5–3600 秒，保存后立即生效（无需重载集成）
+
 ### v0.3.4（2026-08-25）
 - 🛠️ **修复启动时翻译占位符 ERROR**：`already_configured` 移除 `{car}` 占位符（HA 翻译校验失败告警），中英文同步
 
@@ -222,9 +227,15 @@ A：旧版本添加的条目不包含车牌字段，其实体保持原样不受�
 ## 说明
 
 - 本集成使用小米汽车官方 App 同款接口（纯 HTTP + 短信验证码登录），不影响车辆质保，不走非法接口
-- 车辆状态轮询间隔 20 秒
+- 车辆状态轮询间隔默认 20 秒，可在集成卡片的「配置 → 选项」中修改（5–3600 秒，保存后立即生效）
 - 所有数据仅存储在你的 Home Assistant 本地，非常安全
-- 遇到问题欢迎提 [Issue](https://github.com/chhc007/micar_homeassistant/issues)，我会尽快回复
+- 遇到问题欢迎提 [Issue](https://github.com/FDrag0n/micar_homeassistant/issues)，我会尽快回复
+
+### 修改轮询间隔
+
+设置 → 设备与服务 → 小米汽车集成 → 选择对应车辆条目 → **配置** → **选项**，填写「轮询间隔（秒）」并提交即可，无需重启 Home Assistant。
+
+> ⚠️ 若该集成条目「系统选项」里的「启用轮询更新」处于关闭状态，HA 会停掉协调器的定时刷新，此时选项页的间隔不会生效（仍可通过 `homeassistant.update_entity` 手动触发刷新）。
 
 ## License
 

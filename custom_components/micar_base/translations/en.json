@@ -31,5 +31,16 @@
     "abort": {
       "already_configured": "This vehicle is already configured. Choose another car to add it."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Polling settings",
+        "description": "Set the vehicle status polling interval in seconds (default 20, range 5-3600). Changes apply immediately without reloading the integration. If the integration's system option \"Enable polling for updates\" is off, scheduled refreshes stay disabled."
+      }
+    },
+    "data": {
+      "scan_interval": "Polling interval (seconds)"
+    }
   }
 }

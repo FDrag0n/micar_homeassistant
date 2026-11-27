@@ -18,7 +18,11 @@ CONF_MODE = "mode"
 MODE_MASTER = "master"
 MODE_SHARED = "shared"
 
-DEFAULT_SCAN_INTERVAL = 20  # 秒（免费版测试期 20s 轮询）
+# 车辆状态轮询间隔（秒）：默认沿用上游免费版的 20s，可在集成「配置 → 选项」中修改
+CONF_SCAN_INTERVAL = "scan_interval"
+DEFAULT_SCAN_INTERVAL = 20
+MIN_SCAN_INTERVAL = 5
+MAX_SCAN_INTERVAL = 3600
 
 # API
 BASE_URL = "https://mobile.iccc.xiaomiev.com"
