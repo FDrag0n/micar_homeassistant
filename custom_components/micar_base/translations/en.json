@@ -36,7 +36,7 @@
     "step": {
       "init": {
         "title": "Polling settings",
-        "description": "Set the vehicle status polling interval in seconds (default 20, range 5-3600). Changes apply immediately without reloading the integration. If the integration's system option \"Enable polling for updates\" is off, scheduled refreshes stay disabled."
+        "description": "Set the vehicle status polling interval in seconds (default 20, range 5-604800, i.e. up to 7 days). Changes apply immediately without reloading the integration. If the integration's system option \"Enable polling for updates\" is off, scheduled refreshes stay disabled."
       }
     },
     "data": {
